@@ -51,8 +51,9 @@ class MyCollectorEngine
                   ce_time_t* tm,
                   int8_t interrupter = -1);
 
-        void SetCurrentSpeed(ce_dir_t dir,
-                             uint8_t speed);
+        bool ChangeSpeed(uint8_t dstSpeed, uint32_t time_ms);
+
+        void SetCurrentSpeed(ce_dir_t dir, uint8_t speed);
 
         void Stop();
 
@@ -74,6 +75,10 @@ class MyCollectorEngine
         /// 0b000010010 - ошибка номер 2, двигатель с ID = 1
         uint8_t GetError();
 
+        /// Пример:
+        /// 0b00000100 - ошибка номер 4, общая, ID = 0
+        static uint8_t GetStaticError();
+
         bool GetMove();
 
         bool GetFinish();
@@ -88,14 +93,11 @@ class MyCollectorEngine
 
     private:
 
-        void InternalSetCurrentSpeed(ce_dir_t dir,
-                                     uint8_t speed);
+        void InternalSetCurrentSpeed(ce_dir_t dir, uint8_t speed);
 
         bool InternalChangeSpeed(ce_accel_t* accel, bool refresh);
 
-        bool InternalMove(ce_dir_t dir,
-                          ce_move_t* mv,
-                          ce_time_t* tm);
+        static void CountAccel(ce_accel_t** accelPtr, uint8_t bgnSpeed,uint8_t dstSpeed, uint32_t time_ms);
 
         static void Error(ce_err_t error, MyCollectorEngine* unit = nullptr);
             
@@ -116,13 +118,11 @@ class MyCollectorEngine
         bool manualFlag = false;
         bool stopFlag;
 
-
-
-
+        uint8_t prevDstSpeed = 0;
+        uint32_t prevTime_ms = 0;
         bool accelSuccess = false;
+        ce_accel_t* ptrTmpAccel = nullptr;
         ce_phase_t phase = START;
-
-
 
         uint8_t errorCommand = 0;
         static uint8_t staticErrorCommand;

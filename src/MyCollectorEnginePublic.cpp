@@ -1,6 +1,6 @@
 #include "MyCollectorEngine.h"
 
-MyCollectorEngine::MyCollectorEngine(uint8_t firstPin, uint8_t secondPin, uint8_t enPin, bool freeStay)
+MyCollectorEngine::MyCollectorEngine(uint8_t firstPin, uint8_t secondPin, uint8_t enPin, bool freeStay) : MyCollectorEngine()
 {
     SetEngine(firstPin,secondPin,enPin,freeStay);
 }
@@ -51,32 +51,24 @@ void MyCollectorEngine::SetEngine(uint8_t enPin, bool freeStay)
 void MyCollectorEngine::SetMove(ce_move_t** setPtr,uint8_t startSpeed,uint8_t workSpeed,uint8_t finishSpeed,uint16_t accelerationTime_ms,uint16_t decelerationTime_ms)
 {
     if(*setPtr == nullptr)
-    {
         *setPtr = new ce_move_t;
-        (*setPtr)->startAccel = new ce_accel_t{};
-        (*setPtr)->finishAccel = new ce_accel_t{};  
-    }
 
-    (*setPtr)->startAccel->bgnSpeed = startSpeed;
-    (*setPtr)->startAccel->dstSpeed = workSpeed;
-    (*setPtr)->startAccel->time_ms = accelerationTime_ms;
-    (*setPtr)->startAccel->period_ms = accelerationTime_ms / abs(workSpeed - startSpeed);
-    (*setPtr)->finishAccel->bgnSpeed = workSpeed;
-    (*setPtr)->finishAccel->dstSpeed = finishSpeed;
-    (*setPtr)->finishAccel->time_ms = decelerationTime_ms;
-    (*setPtr)->finishAccel->period_ms = decelerationTime_ms / abs(workSpeed - finishSpeed);
+    CountAccel(&((*setPtr)->startAccel),startSpeed,workSpeed,accelerationTime_ms);
+    CountAccel(&((*setPtr)->finishAccel),workSpeed,finishSpeed,decelerationTime_ms);
 }
 
-void MyCollectorEngine::SetTime(ce_time_t **setPtr, uint32_t time_ms, uint32_t undertime_ms, uint32_t overtime_ms)
+void MyCollectorEngine::SetTime(ce_time_t** setPtr, uint32_t time_ms, uint32_t undertime_ms, uint32_t overtime_ms)
 {
     if(*setPtr == nullptr)
         *setPtr = new ce_time_t;
+    if(undertime_ms == 0)
+        undertime_ms = time_ms;
     (*setPtr)->time_ms = time_ms;
     (*setPtr)->undertime_ms = undertime_ms;
     (*setPtr)->overtime_ms = overtime_ms;
 }
 
-void MyCollectorEngine::SetSerial(HardwareSerial *Serial, uint32_t baudRate)
+void MyCollectorEngine::SetSerial(HardwareSerial* Serial, uint32_t baudRate)
 {
     MySerial = Serial;
     MySerial->begin(baudRate);
@@ -169,6 +161,21 @@ bool MyCollectorEngine::Move(ce_dir_t dir, ce_move_t* mv, ce_time_t* tm, int8_t 
     return 0;
 }
 
+bool MyCollectorEngine::ChangeSpeed(uint8_t dstSpeed, uint32_t time_ms)
+{
+    bool refresh = false;
+
+    manualFlag == true;
+
+    if((dstSpeed != prevDstSpeed) || (time_ms != prevTime_ms))
+    {
+        CountAccel(&ptrTmpAccel,speed,dstSpeed,time_ms);
+        refresh = true;
+    }
+
+    return InternalChangeSpeed(ptrTmpAccel,refresh);
+}
+
 void MyCollectorEngine::SetCurrentSpeed(ce_dir_t dir,uint8_t speed)
 {
     manualFlag = true;
@@ -207,6 +214,7 @@ void MyCollectorEngine::Refresh()
     finishFlag = false;
     manualFlag = false;
     stopFlag = false;
+    phase = START;
 }
 
 void MyCollectorEngine::RefreshAll()
@@ -244,6 +252,11 @@ void MyCollectorEngine::CleanAllErrors()
 uint8_t MyCollectorEngine::GetError()
 {
     return errorCommand;
+}
+
+uint8_t MyCollectorEngine::GetStaticError()
+{
+    return staticErrorCommand;
 }
 
 bool MyCollectorEngine::GetMove()

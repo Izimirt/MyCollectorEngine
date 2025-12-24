@@ -62,6 +62,20 @@ bool MyCollectorEngine::InternalChangeSpeed(ce_accel_t* accel, bool refresh)
     return accelSuccess;
 }
 
+void MyCollectorEngine::CountAccel(ce_accel_t** accelPtr, uint8_t bgnSpeed, uint8_t dstSpeed, uint32_t time_ms)
+{
+    if(*accelPtr == nullptr)
+        *accelPtr = new ce_accel_t{};
+
+    (*accelPtr)->bgnSpeed = bgnSpeed;
+    (*accelPtr)->dstSpeed = dstSpeed;
+    (*accelPtr)->time_ms = time_ms;
+    if(bgnSpeed == dstSpeed)
+        (*accelPtr)->period_ms = 0;
+    else
+        (*accelPtr)->period_ms = time_ms / abs(bgnSpeed - dstSpeed);
+}
+
 void MyCollectorEngine::Error(ce_err_t error, MyCollectorEngine *unit)
 {
     uint8_t err = (uint8_t)error;
