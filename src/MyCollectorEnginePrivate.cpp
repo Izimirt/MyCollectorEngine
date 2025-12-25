@@ -65,7 +65,7 @@ bool MyCollectorEngine::InternalChangeSpeed(ce_accel_t* accel, bool refresh)
 void MyCollectorEngine::CountAccel(ce_accel_t** accelPtr, uint8_t bgnSpeed, uint8_t dstSpeed, uint32_t time_ms)
 {
     if(*accelPtr == nullptr)
-        *accelPtr = new ce_accel_t{};
+        *accelPtr = new ce_accel_t {};
 
     (*accelPtr)->bgnSpeed = bgnSpeed;
     (*accelPtr)->dstSpeed = dstSpeed;

@@ -51,7 +51,7 @@ void MyCollectorEngine::SetEngine(uint8_t enPin, bool freeStay)
 void MyCollectorEngine::SetMove(ce_move_t** setPtr,uint8_t startSpeed,uint8_t workSpeed,uint8_t finishSpeed,uint16_t accelerationTime_ms,uint16_t decelerationTime_ms)
 {
     if(*setPtr == nullptr)
-        *setPtr = new ce_move_t;
+        *setPtr = new ce_move_t {};
 
     CountAccel(&((*setPtr)->startAccel),startSpeed,workSpeed,accelerationTime_ms);
     CountAccel(&((*setPtr)->finishAccel),workSpeed,finishSpeed,decelerationTime_ms);
