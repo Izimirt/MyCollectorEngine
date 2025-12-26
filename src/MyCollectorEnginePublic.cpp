@@ -85,7 +85,7 @@ void MyCollectorEngine::SetCommonErrorHandler(void (*ExError)(void *))
     CommonExError = ExError;
 }
 
-bool MyCollectorEngine::Move(ce_dir_t dir, ce_move_t* mv, ce_time_t* tm, int8_t interrupter = -1)
+bool MyCollectorEngine::Move(ce_dir_t dir, ce_move_t* mv, ce_time_t* tm, int8_t interrupter)
 {
     if(manualFlag)
         return 0;
@@ -165,7 +165,7 @@ bool MyCollectorEngine::ChangeSpeed(uint8_t dstSpeed, uint32_t time_ms)
 {
     bool refresh = false;
 
-    manualFlag == true;
+    manualFlag = true;
 
     if((dstSpeed != prevDstSpeed) || (time_ms != prevTime_ms))
     {
